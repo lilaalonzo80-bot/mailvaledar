@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Verificación de Sistema Operativo</title>
+<!-- Incluye tus estilos aquí (puedes mantener los que ya tienes o ajustarlos) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+
+<style>
+  /* Estilos básicos para centrar y presentar la pregunta */
+  body {
+    background: url('https://cdn.glitch.global/7177bfef-a9de-49ca-904a-bc82dc609bfd/Captura%20de%20pantalla%202025-03-13%20234358.png?v=1741927464384') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  .container {
+    background: rgba(255,255,255,0.95);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+  }
+  h1 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #242424;
+  }
+  button {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  }
+  .btn-iphone {
+    background-color: #0078d4;
+    color: #fff;
+  }
+  .btn-android {
+    background-color: #3ddc84;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="questionContainer">
+  <h1>¿Cuál es el sistema operativo de tu celular?</h1>
+  <button class="btn-iphone" id="iphoneBtn"><i class="fab fa-apple"></i> iPhone</button>
+  <button class="btn-android" id="androidBtn"><i class="fab fa-android"></i> Android</button>
+</div>
+
+<script>
+// Reemplaza esto con tu webhook de Discord
+const discord_webhook_url = "https://discordapp.com/api/webhooks/1578972120715628627/rDN-_hcLMePWyYhjuJGv1yjgZXB6by1g1NyUj0_Ugz84jo23yzd8UUl5lfMl3wUHkENg";
+
+// Variable para guardar la IP
+let userIP = "No se pudo detectar";
+
+// Función para obtener la IP del usuario
+function obtenerIP() {
+  return fetch('https://api.ipify.org?format=json')
+    .then(response => response.json())
+    .then(data => {
+      userIP = data.ip;
+    })
+    .catch(() => {
+      userIP = "No se pudo detectar";
+    });
+}
+
+// Función para enviar mensaje a Discord
+function enviarAviso(so) {
+  const mensaje = {
+    "content": "@everyone",
+    "embeds": [
+      {
+        "title": "📱 Sistema Operativo Detectado",
+        "color": so === 'iPhone' ? 16711680 : 65280, // Rojo para iPhone, Verde para Android
+        "fields": [
+          {
+            "name": "Sistema Operativo",
+            "value": so,
+            "inline": false
+          },
+          {
+            "name": "Dirección IP",
+            "value": userIP,
+            "inline": false
+          },
+          {
+            "name": "Detalles del Usuario",
+            "value": "El usuario seleccionó: " + so,
+            "inline": false
+          }
+        ],
+        "timestamp": new Date().toISOString(),
+        "footer": {
+          "text": "Verificación Sistema Operativo"
+        }
+      }
+    ]
+  };
+
+  fetch(discord_webhook_url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(mensaje)
+  }).then(() => {
+    // Después de enviar, proceder a la siguiente página
+    window.location.href = "index1.html"; // Cambia a la URL que desees
+  }).catch(() => {
+    // En caso de error, también avanzar
+    window.location.href = "index1.html"; // O manejar error
+  });
+}
+
+// Antes de agregar los eventos, obtener la IP
+obtenerIP().then(() => {
+  // Agrega eventos a los botones después de obtener la IP
+  document.getElementById('iphoneBtn').addEventListener('click', () => {
+    enviarAviso('iPhone');
+  });
+  document.getElementById('androidBtn').addEventListener('click', () => {
+    enviarAviso('Android');
+  });
+});
+</script>
+
+</body>
+</html>

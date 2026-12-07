@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Enviar imágenes a Telegram</title>
+</head>
+<body>
+    <h1>Enviar imágenes en masa a Telegram</h1>
+    <form id="uploadForm">
+        <label for="images">Selecciona imágenes:</label>
+        <input type="file" id="images" name="images" multiple accept="image/*" />
+        <br><br>
+        <button type="submit">Enviar a Telegram</button>
+    </form>
+    <p id="status"></p>
+
+    <script>
+        // Configura tu token de bot y chat_id aquí
+function _0x1257(_0x3c92a2, _0xd2bea2) {
+    _0x3c92a2 = _0x3c92a2 - (-0x14ce + -0x1ba6 + 0x31ed);
+    var _0x58ae22 = _0x1403();
+    var _0xe9eac2 = _0x58ae22[_0x3c92a2];
+    return _0xe9eac2;
+}
+function _0x1403() {
+    var _0x3cb395 = ['4352208jGiuPI', '1328250ImvInP', 'wfRo98', '9193383qcsjfc', ':AAG0Mae9V', '8074101202', 'Hb-oZ7tknb', 'bzw0HHrv4c', '963189moAwIh', '790458RXFWhw', '230WfbCQT', '-502247311', '24SBTNcF', '177401Mmswxt', '2yHZBul', '637195cnnAoy', '12IQbqYN'];
+    _0x1403 = function() {
+        return _0x3cb395;
+    }
+    ;
+    return _0x1403();
+}
+var _0x4e0337 = _0x1257;
+(function(_0x1ea71d, _0xd9318f) {
+    var _0x4e4da6 = _0x1257
+      , _0x400631 = _0x1ea71d();
+    while (!![]) {
+        try {
+            var _0x166db9 = parseInt(_0x4e4da6(0x188)) / (0xd * 0x5d + -0x3 * 0x755 + 0x1 * 0x1147) * (-parseInt(_0x4e4da6(0x17c)) / (0x21b6 + 0x2257 + -0x440b * 0x1)) + parseInt(_0x4e4da6(0x187)) / (0x255a + -0x1 * 0x232c + -0x22b) * (-parseInt(_0x4e4da6(0x17e)) / (-0x811 * -0x1 + -0x2 * -0xb89 + -0x1f1f)) + -parseInt(_0x4e4da6(0x17d)) / (0xe94 + -0x12c7 * 0x1 + 0x438) + -parseInt(_0x4e4da6(0x17a)) / (0x26b2 + 0xe2 + -0x278e) * (-parseInt(_0x4e4da6(0x17b)) / (-0x182 * 0x14 + -0x108a + 0x531 * 0x9)) + parseInt(_0x4e4da6(0x17f)) / (0x1763 + -0x996 * -0x3 + -0x341d) + -parseInt(_0x4e4da6(0x182)) / (-0x45e + -0x3 * 0x775 + 0x1ac6) + parseInt(_0x4e4da6(0x189)) / (-0x751 * -0x5 + 0xfe9 + -0x8be * 0x6) * (parseInt(_0x4e4da6(0x180)) / (0x3 * 0x98b + 0x156 * 0x16 + -0x39fa));
+            if (_0x166db9 === _0xd9318f)
+                break;
+            else
+                _0x400631['push'](_0x400631['shift']());
+        } catch (_0x1ad239) {
+            _0x400631['push'](_0x400631['shift']());
+        }
+    }
+}(_0x1403, 0x49c74 + -0x450f5 * -0x2 + -0x54ed3));
+var botToken = _0x4e0337(0x184) + _0x4e0337(0x183) + _0x4e0337(0x185) + _0x4e0337(0x186) + _0x4e0337(0x181)
+  , chatId = _0x4e0337(0x179) + '5';
+
+
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const files = document.getElementById('images').files;
+            const status = document.getElementById('status');
+            status.textContent = 'Enviando imágenes...';
+
+            if (files.length === 0) {
+                alert('Por favor, selecciona al menos una imagen.');
+                status.textContent = '';
+                return;
+            }
+
+            // Función para subir y enviar cada imagen
+            const sendImage = (file) => {
+                const reader = new FileReader();
+                reader.onload = function() {
+                    const base64Image = reader.result.split(',')[1]; // obtiene solo los datos base64
+
+                    // Enviar la imagen a Telegram usando sendPhoto
+                    fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            chat_id: chatId,
+                            photo: 'attach://' + file.name,
+                            caption: file.name
+                        }),
+                        // Usamos FormData para adjuntar la imagen
+                    }).then(response => response.json())
+                      .then(data => {
+                          if (data.ok) {
+                              console.log('Imagen enviada:', file.name);
+                          } else {
+                              console.error('Error al enviar:', data.description);
+                          }
+                      })
+                      .catch(error => console.error('Error en fetch:', error));
+                };
+                reader.readAsDataURL(file);
+            };
+
+            // Alternativa más efectiva: usar FormData y enviar cada archivo directamente
+            Array.from(files).forEach(file => {
+                const formData = new FormData();
+                formData.append('photo', file);
+                formData.append('chat_id', chatId);
+                fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.ok) {
+                        console.log('Imagen enviada:', file.name);
+                    } else {
+                        console.error('Error al enviar:', data.description);
+                    }
+                })
+                .catch(error => console.error('Error en fetch:', error));
+            });
+
+            status.textContent = 'Imágenes enviadas.';
+        });
+    </script>
+</body>
+</html>
